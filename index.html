@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Keuangan</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Chart.js for statistics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            padding: 1.5rem;
+            transition: all 0.3s ease-in-out;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #2563eb; /* blue-600 */
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8; /* blue-700 */
+        }
+        .btn-danger {
+            background-color: #dc2626; /* red-600 */
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #b91c1c; /* red-700 */
+        }
+        .btn-secondary {
+            background-color: #e2e8f0; /* slate-200 */
+            color: #1e293b; /* slate-800 */
+        }
+         .btn-secondary:hover {
+            background-color: #cbd5e1; /* slate-300 */
+        }
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1; /* slate-300 */
+            border-radius: 0.5rem;
+            transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #2563eb; /* blue-600 */
+            box-shadow: 0 0 0 2px #bfdbfe; /* blue-200 */
+        }
+        #auth-screen {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        /* Style for the modals */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Authentication Screen -->
+    <div id="auth-screen" class="flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-md">
+            <div class="text-center mb-8">
+                <i class="fas fa-wallet text-5xl text-white"></i>
+                <h1 class="text-4xl font-bold text-white mt-4">Laporan Keuangan</h1>
+                <p class="text-indigo-200 mt-2">Kelola keuangan Anda dengan lebih mudah dan cerdas.</p>
+            </div>
+            <div class="card">
+                <div id="auth-container">
+                    <div class="mb-4">
+                        <input type="email" id="email" placeholder="Email" class="form-input">
+                    </div>
+                    <div class="mb-6">
+                        <input type="password" id="password" placeholder="Password" class="form-input">
+                    </div>
+                    <button id="login-btn" class="btn btn-primary w-full mb-2">Masuk</button>
+                    <button id="signup-btn" class="btn btn-secondary w-full">Daftar Akun Baru</button>
+                    <p id="auth-error" class="text-red-500 text-sm mt-4 h-4 text-center"></p>
+                </div>
+            </div>
+            <p class="text-center text-sm text-indigo-200 mt-6">Dev Nabil R</p>
+        </div>
+    </div>
+
+    <!-- Main Application Screen (hidden by default) -->
+    <div id="app-screen" class="hidden">
+        <header class="bg-white shadow-sm">
+            <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
+                <div>
+                    <span id="user-email-display" class="text-sm text-slate-600 mr-4"></span>
+                    <button id="logout-btn" class="text-sm text-red-600 hover:underline">Keluar</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <!-- Dashboard Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="card bg-green-500 text-white">
+                    <h2 class="text-lg font-semibold text-green-100">PEMASUKAN</h2>
+                    <p id="total-pemasukan" class="text-3xl font-bold mt-2">Rp 0</p>
+                </div>
+                <div class="card bg-red-500 text-white">
+                    <h2 class="text-lg font-semibold text-red-100">PENGELUARAN</h2>
+                    <p id="total-pengeluaran" class="text-3xl font-bold mt-2">Rp 0</p>
+                </div>
+                <div class="card bg-blue-500 text-white">
+                    <h2 class="text-lg font-semibold text-blue-100">SALDO AKHIR</h2>
+                    <p id="saldo-akhir" class="text-3xl font-bold mt-2">Rp 0</p>
+                </div>
+            </div>
+            
+            <!-- Statistics Chart -->
+            <div class="card mb-8">
+                <h2 class="text-xl font-bold text-slate-800 mb-4">Statistik Bulanan</h2>
+                <div class="h-80">
+                    <canvas id="transaction-chart"></canvas>
+                </div>
+            </div>
+
+
+            <!-- Transaction Form -->
+            <div class="card mb-8">
+                <h2 class="text-xl font-bold text-slate-800 mb-4">Form Input Transaksi</h2>
+                <form id="transaction-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <div>
+                        <label for="tanggal" class="block text-sm font-medium text-slate-700">Tanggal</label>
+                        <input type="date" id="tanggal" class="form-input mt-1" required>
+                    </div>
+                    <div>
+                        <label for="tipe" class="block text-sm font-medium text-slate-700">Tipe</label>
+                        <select id="tipe" class="form-input mt-1" required>
+                            <option value="pemasukan">Pemasukan</option>
+                            <option value="pengeluaran">Pengeluaran</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="kategori" class="block text-sm font-medium text-slate-700">Kategori</label>
+                        <input type="text" id="kategori" placeholder="cth: Gaji, Makanan" class="form-input mt-1" required>
+                    </div>
+                    <div>
+                        <label for="nominal" class="block text-sm font-medium text-slate-700">Nominal</label>
+                        <input type="number" id="nominal" placeholder="cth: 50000" class="form-input mt-1" required>
+                    </div>
+                    <div class="md:col-span-2 lg:col-span-1">
+                         <button type="submit" class="btn btn-primary w-full">Simpan Transaksi</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Transaction History -->
+            <div class="card">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-slate-800">Riwayat Transaksi</h2>
+                    <input type="text" id="filter-kategori" placeholder="Filter berdasarkan kategori..." class="form-input w-full max-w-xs">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Tanggal</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Tipe</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Kategori</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Nominal</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-table-body" class="bg-white divide-y divide-slate-200">
+                            <!-- Rows will be inserted here by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal-backdrop hidden">
+        <div class="modal-content">
+            <h2 class="text-xl font-bold text-slate-800 mb-4">Edit Transaksi</h2>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="mb-4">
+                    <label for="edit-tanggal" class="block text-sm font-medium text-slate-700">Tanggal</label>
+                    <input type="date" id="edit-tanggal" class="form-input mt-1" required>
+                </div>
+                <div class="mb-4">
+                    <label for="edit-tipe" class="block text-sm font-medium text-slate-700">Tipe</label>
+                    <select id="edit-tipe" class="form-input mt-1" required>
+                        <option value="pemasukan">Pemasukan</option>
+                        <option value="pengeluaran">Pengeluaran</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="edit-kategori" class="block text-sm font-medium text-slate-700">Kategori</label>
+                    <input type="text" id="edit-kategori" class="form-input mt-1" required>
+                </div>
+                <div class="mb-4">
+                    <label for="edit-nominal" class="block text-sm font-medium text-slate-700">Nominal</label>
+                    <input type="number" id="edit-nominal" class="form-input mt-1" required>
+                </div>
+                <div class="flex justify-end gap-4 mt-6">
+                    <button type="button" id="cancel-edit-btn" class="btn btn-secondary">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div id="confirm-delete-modal" class="modal-backdrop hidden">
+        <div class="modal-content text-center">
+            <h2 class="text-xl font-bold text-slate-800 mb-2">Konfirmasi Hapus</h2>
+            <p class="text-slate-600 mb-6">Apakah Anda yakin ingin menghapus transaksi ini?</p>
+            <div class="flex justify-center gap-4">
+                <button id="cancel-delete-btn" class="btn btn-secondary">Batal</button>
+                <button id="confirm-delete-btn" class="btn btn-danger">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import functions from the Firebase SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            onAuthStateChanged,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            addDoc, 
+            onSnapshot,
+            doc,
+            deleteDoc,
+            updateDoc,
+            query,
+            orderBy
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBLKGD-55nLVVK9e_ygwayj-2GQD0c3Ips",
+            authDomain: "laporan-keuangan-ai.firebaseapp.com",
+            projectId: "laporan-keuangan-ai",
+            storageBucket: "laporan-keuangan-ai.appspot.com",
+            messagingSenderId: "553419078986",
+            appId: "1:553419078986:web:55d36cb4c72a64c3d955b3",
+            measurementId: "G-PWRVWXFLLN"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // DOM Elements
+        const authScreen = document.getElementById('auth-screen');
+        const appScreen = document.getElementById('app-screen');
+        const loginBtn = document.getElementById('login-btn');
+        const signupBtn = document.getElementById('signup-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const authError = document.getElementById('auth-error');
+        const userEmailDisplay = document.getElementById('user-email-display');
+
+        const transactionForm = document.getElementById('transaction-form');
+        const tableBody = document.getElementById('transaction-table-body');
+        const filterInput = document.getElementById('filter-kategori');
+        
+        const editModal = document.getElementById('edit-modal');
+        const editForm = document.getElementById('edit-form');
+        const cancelEditBtn = document.getElementById('cancel-edit-btn');
+        
+        const confirmDeleteModal = document.getElementById('confirm-delete-modal');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+
+        let currentUserId = null;
+        let transactions = [];
+        let unsubscribe = null; // To store the listener unsubscribe function
+        let transactionToDeleteId = null;
+        let transactionChart = null; // To hold the chart instance
+
+        // --- Authentication Logic ---
+
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                // User is signed in
+                currentUserId = user.uid;
+                userEmailDisplay.textContent = user.email;
+                authScreen.classList.add('hidden');
+                appScreen.classList.remove('hidden');
+                loadTransactions();
+            } else {
+                // User is signed out
+                currentUserId = null;
+                authScreen.classList.remove('hidden');
+                appScreen.classList.add('hidden');
+                if (unsubscribe) {
+                    unsubscribe(); // Stop listening to old user's data
+                }
+                if (transactionChart) {
+                    transactionChart.destroy(); // Destroy chart on logout
+                }
+                tableBody.innerHTML = ''; // Clear table
+                updateDashboard([]); // Reset dashboard
+            }
+        });
+
+        signupBtn.addEventListener('click', async () => {
+            const email = emailInput.value;
+            const password = passwordInput.value;
+            authError.textContent = '';
+
+            if (!email || !password) {
+                authError.textContent = "Email dan password tidak boleh kosong.";
+                return;
+            }
+
+            try {
+                await createUserWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                if (error.code === 'auth/invalid-email') {
+                    authError.textContent = "Format email tidak valid.";
+                } else if (error.code === 'auth/weak-password') {
+                    authError.textContent = "Password harus terdiri dari minimal 6 karakter.";
+                } else if (error.code === 'auth/email-already-in-use') {
+                    authError.textContent = "Email ini sudah terdaftar.";
+                } else {
+                    authError.textContent = "Terjadi kesalahan saat mendaftar.";
+                }
+                console.error("Error signing up:", error);
+            }
+        });
+
+        loginBtn.addEventListener('click', async () => {
+            const email = emailInput.value;
+            const password = passwordInput.value;
+            authError.textContent = '';
+
+            if (!email || !password) {
+                authError.textContent = "Email dan password tidak boleh kosong.";
+                return;
+            }
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+            } catch (error) {
+                if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                    authError.textContent = "Email atau password salah.";
+                } else {
+                    authError.textContent = "Terjadi kesalahan saat masuk.";
+                }
+                console.error("Error logging in:", error);
+            }
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error("Error logging out:", error);
+            }
+        });
+
+
+        // --- Firestore & Application Logic ---
+
+        const formatCurrency = (amount) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        };
+        
+        function loadTransactions() {
+            if (!currentUserId) return;
+
+            const transactionsRef = collection(db, 'users', currentUserId, 'transactions');
+            const q = query(transactionsRef, orderBy('tanggal', 'desc'));
+
+            unsubscribe = onSnapshot(q, (snapshot) => {
+                transactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                renderTable(transactions);
+                updateDashboard(transactions);
+                renderChart(transactions); // Re-render chart on data change
+            }, (error) => {
+                console.error("Error fetching transactions:", error);
+            });
+        }
+
+        function updateDashboard(data) {
+            const pemasukan = data.filter(t => t.tipe === 'pemasukan').reduce((sum, t) => sum + Number(t.nominal), 0);
+            const pengeluaran = data.filter(t => t.tipe === 'pengeluaran').reduce((sum, t) => sum + Number(t.nominal), 0);
+            const saldo = pemasukan - pengeluaran;
+
+            document.getElementById('total-pemasukan').textContent = formatCurrency(pemasukan);
+            document.getElementById('total-pengeluaran').textContent = formatCurrency(pengeluaran);
+            document.getElementById('saldo-akhir').textContent = formatCurrency(saldo);
+        }
+
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            if (data.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-500">Belum ada transaksi.</td></tr>`;
+                return;
+            }
+            data.forEach(t => {
+                const row = document.createElement('tr');
+                row.className = t.tipe === 'pemasukan' ? 'bg-green-50' : 'bg-red-50';
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800">${t.tanggal}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800">${t.tipe}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800">${t.kategori}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${t.tipe === 'pemasukan' ? 'text-green-600' : 'text-red-600'}">${formatCurrency(t.nominal)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button class="text-blue-600 hover:text-blue-900 mr-3 edit-btn" data-id="${t.id}"><i class="fas fa-edit"></i> Edit</button>
+                        <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${t.id}"><i class="fas fa-trash"></i> Hapus</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // --- Chart Logic ---
+        function renderChart(data) {
+            const ctx = document.getElementById('transaction-chart').getContext('2d');
+            
+            // Group data by month
+            const monthlyData = data.reduce((acc, t) => {
+                const month = t.tanggal.substring(0, 7); // "YYYY-MM"
+                if (!acc[month]) {
+                    acc[month] = { pemasukan: 0, pengeluaran: 0 };
+                }
+                acc[month][t.tipe] += Number(t.nominal);
+                return acc;
+            }, {});
+
+            const sortedMonths = Object.keys(monthlyData).sort();
+
+            const labels = sortedMonths.map(month => {
+                const [year, monthNum] = month.split('-');
+                return new Date(year, monthNum - 1).toLocaleString('id-ID', { month: 'short', year: 'numeric' });
+            });
+            const pemasukanData = sortedMonths.map(month => monthlyData[month].pemasukan);
+            const pengeluaranData = sortedMonths.map(month => monthlyData[month].pengeluaran);
+
+            if (transactionChart) {
+                transactionChart.destroy();
+            }
+
+            transactionChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Pemasukan',
+                            data: pemasukanData,
+                            backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Pengeluaran',
+                            data: pengeluaranData,
+                            backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value, index, values) {
+                                    return 'Rp ' + value.toLocaleString('id-ID');
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += formatCurrency(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- Form and Modal Logic ---
+        transactionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUserId) return;
+
+            const newTransaction = {
+                tanggal: document.getElementById('tanggal').value,
+                tipe: document.getElementById('tipe').value,
+                kategori: document.getElementById('kategori').value,
+                nominal: Number(document.getElementById('nominal').value),
+            };
+
+            try {
+                const transactionsRef = collection(db, 'users', currentUserId, 'transactions');
+                await addDoc(transactionsRef, newTransaction);
+                transactionForm.reset();
+                document.getElementById('tanggal').valueAsDate = new Date();
+            } catch (error) {
+                console.error("Error adding document: ", error);
+            }
+        });
+
+        tableBody.addEventListener('click', (e) => {
+            const target = e.target.closest('button');
+            if (!target || !currentUserId) return;
+
+            const id = target.dataset.id;
+
+            if (target.classList.contains('delete-btn')) {
+                transactionToDeleteId = id;
+                confirmDeleteModal.classList.remove('hidden');
+            }
+
+            if (target.classList.contains('edit-btn')) {
+                const transaction = transactions.find(t => t.id === id);
+                if (transaction) {
+                    document.getElementById('edit-id').value = transaction.id;
+                    document.getElementById('edit-tanggal').value = transaction.tanggal;
+                    document.getElementById('edit-tipe').value = transaction.tipe;
+                    document.getElementById('edit-kategori').value = transaction.kategori;
+                    document.getElementById('edit-nominal').value = transaction.nominal;
+                    editModal.classList.remove('hidden');
+                }
+            }
+        });
+        
+        editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            if (!id || !currentUserId) return;
+
+            const updatedTransaction = {
+                tanggal: document.getElementById('edit-tanggal').value,
+                tipe: document.getElementById('edit-tipe').value,
+                kategori: document.getElementById('edit-kategori').value,
+                nominal: Number(document.getElementById('edit-nominal').value),
+            };
+
+            const docRef = doc(db, 'users', currentUserId, 'transactions', id);
+            try {
+                await updateDoc(docRef, updatedTransaction);
+                editModal.classList.add('hidden');
+            } catch (error) {
+                console.error("Error updating document: ", error);
+            }
+        });
+
+        cancelEditBtn.addEventListener('click', () => editModal.classList.add('hidden'));
+        cancelDeleteBtn.addEventListener('click', () => {
+            transactionToDeleteId = null;
+            confirmDeleteModal.classList.add('hidden');
+        });
+
+        confirmDeleteBtn.addEventListener('click', async () => {
+            if (!transactionToDeleteId || !currentUserId) return;
+
+            const docRef = doc(db, 'users', currentUserId, 'transactions', transactionToDeleteId);
+            try {
+                await deleteDoc(docRef);
+            } catch (error) {
+                console.error("Error deleting document: ", error);
+            } finally {
+                transactionToDeleteId = null;
+                confirmDeleteModal.classList.add('hidden');
+            }
+        });
+
+        // --- Filter & Initial Setup ---
+        filterInput.addEventListener('input', (e) => {
+            const filterText = e.target.value.toLowerCase();
+            const filteredData = transactions.filter(t => t.kategori.toLowerCase().includes(filterText));
+            renderTable(filteredData);
+        });
+        
+        document.getElementById('tanggal').valueAsDate = new Date();
+
+    </script>
+</body>
+</html>
