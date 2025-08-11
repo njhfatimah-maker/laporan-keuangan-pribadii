@@ -14,6 +14,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <!-- Chart.js for statistics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
     <style>
         /* Custom styles */
         body {
@@ -54,6 +57,16 @@
         }
          .btn-secondary:hover {
             background-color: #cbd5e1; /* slate-300 */
+        }
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+        .btn-outline:hover {
+            background-color: #f1f5f9;
         }
         .form-input {
             width: 100%;
@@ -190,9 +203,14 @@
 
             <!-- Transaction History -->
             <div class="card">
-                <div class="flex justify-between items-center mb-4">
+                <div class="flex justify-between items-center mb-4 flex-wrap gap-4">
                     <h2 class="text-xl font-bold text-slate-800">Riwayat Transaksi</h2>
-                    <input type="text" id="filter-kategori" placeholder="Filter berdasarkan kategori..." class="form-input w-full max-w-xs">
+                    <div class="flex items-center gap-4">
+                        <input type="text" id="filter-kategori" placeholder="Filter kategori..." class="form-input w-full max-w-xs">
+                        <button id="download-pdf-btn" class="btn btn-outline flex-shrink-0">
+                            <i class="fas fa-file-pdf mr-2"></i>Download PDF
+                        </button>
+                    </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-200">
@@ -313,6 +331,7 @@
         const transactionForm = document.getElementById('transaction-form');
         const tableBody = document.getElementById('transaction-table-body');
         const filterInput = document.getElementById('filter-kategori');
+        const downloadPdfBtn = document.getElementById('download-pdf-btn');
         
         const editModal = document.getElementById('edit-modal');
         const editForm = document.getElementById('edit-form');
@@ -475,7 +494,6 @@
         function renderChart(data) {
             const ctx = document.getElementById('transaction-chart').getContext('2d');
             
-            // Group data by month
             const monthlyData = data.reduce((acc, t) => {
                 const month = t.tanggal.substring(0, 7); // "YYYY-MM"
                 if (!acc[month]) {
@@ -526,7 +544,7 @@
                         y: {
                             beginAtZero: true,
                             ticks: {
-                                callback: function(value, index, values) {
+                                callback: function(value) {
                                     return 'Rp ' + value.toLocaleString('id-ID');
                                 }
                             }
@@ -536,14 +554,7 @@
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    let label = context.dataset.label || '';
-                                    if (label) {
-                                        label += ': ';
-                                    }
-                                    if (context.parsed.y !== null) {
-                                        label += formatCurrency(context.parsed.y);
-                                    }
-                                    return label;
+                                    return context.dataset.label + ': ' + formatCurrency(context.parsed.y);
                                 }
                             }
                         }
@@ -551,6 +562,53 @@
                 }
             });
         }
+        
+        // --- PDF Generation ---
+        downloadPdfBtn.addEventListener('click', () => {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            const user = auth.currentUser;
+            const email = user ? user.email : 'Tidak diketahui';
+            const totalPemasukan = document.getElementById('total-pemasukan').textContent;
+            const totalPengeluaran = document.getElementById('total-pengeluaran').textContent;
+            const saldoAkhir = document.getElementById('saldo-akhir').textContent;
+
+            doc.setFontSize(18);
+            doc.text('Laporan Keuangan', 14, 22);
+            doc.setFontSize(11);
+            doc.setTextColor(100);
+            doc.text(`Email Pengguna: ${email}`, 14, 30);
+            doc.text(`Tanggal Laporan: ${new Date().toLocaleDateString('id-ID')}`, 14, 36);
+
+            doc.autoTable({
+                startY: 50,
+                head: [['Ringkasan Keuangan']],
+                body: [
+                    [`Total Pemasukan: ${totalPemasukan}`],
+                    [`Total Pengeluaran: ${totalPengeluaran}`],
+                    [`Saldo Akhir: ${saldoAkhir}`]
+                ],
+                theme: 'striped',
+                headStyles: { fillColor: [22, 160, 133] }
+            });
+
+            const tableData = transactions.map(t => [
+                t.tanggal,
+                t.tipe,
+                t.kategori,
+                formatCurrency(t.nominal)
+            ]);
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 10,
+                head: [['Tanggal', 'Tipe', 'Kategori', 'Nominal']],
+                body: tableData,
+                theme: 'grid'
+            });
+
+            doc.save(`laporan-keuangan-${new Date().toISOString().slice(0,10)}.pdf`);
+        });
 
         // --- Form and Modal Logic ---
         transactionForm.addEventListener('submit', async (e) => {
