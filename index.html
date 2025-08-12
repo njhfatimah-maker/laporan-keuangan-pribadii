@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Keuangan</title>
+    <title>Laporan Keuangan Modern</title>
     <!-- Tailwind CSS for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -30,6 +30,10 @@
             padding: 1.5rem;
             transition: all 0.3s ease-in-out;
         }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
         .btn {
             padding: 0.75rem 1.5rem;
             border-radius: 0.5rem;
@@ -43,6 +47,7 @@
         }
         .btn-primary:hover {
             background-color: #1d4ed8; /* blue-700 */
+            transform: scale(1.05);
         }
         .btn-danger {
             background-color: #dc2626; /* red-600 */
@@ -57,6 +62,7 @@
         }
          .btn-secondary:hover {
             background-color: #cbd5e1; /* slate-300 */
+            transform: scale(1.05);
         }
         .btn-outline {
             background-color: transparent;
@@ -82,9 +88,16 @@
         }
         #auth-screen {
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #667eea, #764ba2, #89f7fe, #66a6ff);
+            background-size: 400% 400%;
+            animation: animateGradient 15s ease infinite;
+            transition: opacity 0.5s ease-in-out;
         }
-        /* Style for the modals */
+        #app-screen {
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        /* Modal Animation Styles */
         .modal-backdrop {
             position: fixed;
             top: 0;
@@ -96,6 +109,13 @@
             justify-content: center;
             align-items: center;
             z-index: 50;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+            pointer-events: none;
+        }
+        .modal-backdrop.show {
+            opacity: 1;
+            pointer-events: auto;
         }
         .modal-content {
             background-color: white;
@@ -104,20 +124,76 @@
             width: 90%;
             max-width: 500px;
             box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            transform: scale(0.95);
+            transition: transform 0.3s ease-in-out;
         }
+        .modal-backdrop.show .modal-content {
+            transform: scale(1);
+        }
+        
+        /* Keyframe Animations */
+        @keyframes animateGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(-5%);
+                animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+            }
+            50% {
+                transform: translateY(0);
+                animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+            }
+        }
+
+        .animate-fade-in-up {
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        .animate-bounce-light {
+            animation: bounce 1.5s infinite;
+            animation-delay: 1s;
+        }
+        .auth-icon { animation-delay: 0.2s; }
+        .auth-title { animation-delay: 0.4s; }
+        .auth-subtitle { animation-delay: 0.6s; }
+        .auth-card { animation-delay: 0.8s; }
+        
+        @keyframes fadeInRow {
+            from { background-color: #fefcbf; opacity: 0; }
+            to { background-color: transparent; opacity: 1; }
+        }
+        .new-row {
+            animation: fadeInRow 1.5s ease-out;
+        }
+
     </style>
 </head>
 <body>
     
     <!-- Authentication Screen -->
-    <div id="auth-screen" class="flex flex-col items-center justify-center p-4">
+    <div id="auth-screen" class="flex flex-col items-center justify-center p-4 overflow-hidden">
         <div class="w-full max-w-md">
             <div class="text-center mb-8">
-                <i class="fas fa-wallet text-5xl text-white"></i>
-                <h1 class="text-4xl font-bold text-white mt-4">Laporan Keuangan</h1>
-                <p class="text-indigo-200 mt-2">Kelola keuangan Anda dengan lebih mudah dan cerdas.</p>
+                <i class="fas fa-wallet text-5xl text-white animate-bounce-light animate-fade-in-up auth-icon"></i>
+                <h1 class="text-4xl font-bold text-white mt-4 animate-fade-in-up auth-title">Laporan Keuangan</h1>
+                <p class="text-indigo-200 mt-2 animate-fade-in-up auth-subtitle">Kelola keuangan Anda dengan lebih mudah dan cerdas.</p>
             </div>
-            <div class="card">
+            <div class="card animate-fade-in-up auth-card">
                 <div id="auth-container">
                     <div class="mb-4">
                         <input type="email" id="email" placeholder="Email" class="form-input">
@@ -135,7 +211,7 @@
     </div>
 
     <!-- Main Application Screen (hidden by default) -->
-    <div id="app-screen" class="hidden">
+    <div id="app-screen" class="hidden opacity-0">
         <header class="bg-white shadow-sm">
             <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
                 <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
@@ -158,7 +234,7 @@
                     <p id="total-pengeluaran" class="text-3xl font-bold mt-2">Rp 0</p>
                 </div>
                 <div class="card bg-blue-500 text-white">
-                    <h2 class="text-lg font-semibold text-blue-100">SALDO AKHIR</h2>
+                    <h2 class="text-lg font-semibold text-blue-100">SALDO</h2>
                     <p id="saldo-akhir" class="text-3xl font-bold mt-2">Rp 0</p>
                 </div>
             </div>
@@ -233,7 +309,7 @@
     </div>
 
     <!-- Edit Modal -->
-    <div id="edit-modal" class="modal-backdrop hidden">
+    <div id="edit-modal" class="modal-backdrop">
         <div class="modal-content">
             <h2 class="text-xl font-bold text-slate-800 mb-4">Edit Transaksi</h2>
             <form id="edit-form">
@@ -265,14 +341,28 @@
         </div>
     </div>
     
-    <!-- Confirmation Modal -->
-    <div id="confirm-delete-modal" class="modal-backdrop hidden">
+    <!-- Confirmation Delete Modal -->
+    <div id="confirm-delete-modal" class="modal-backdrop">
         <div class="modal-content text-center">
             <h2 class="text-xl font-bold text-slate-800 mb-2">Konfirmasi Hapus</h2>
             <p class="text-slate-600 mb-6">Apakah Anda yakin ingin menghapus transaksi ini?</p>
             <div class="flex justify-center gap-4">
                 <button id="cancel-delete-btn" class="btn btn-secondary">Batal</button>
                 <button id="confirm-delete-btn" class="btn btn-danger">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- NEW: Success Modal -->
+    <div id="success-modal" class="modal-backdrop">
+        <div class="modal-content text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
+                <i class="fas fa-check text-green-600 text-2xl"></i>
+            </div>
+            <h2 class="text-xl font-bold text-slate-800 mb-2">Pendaftaran Berhasil!</h2>
+            <p class="text-slate-600 mb-6">Selamat datang! Akun Anda telah berhasil dibuat.</p>
+            <div class="flex justify-center gap-4">
+                <button id="success-ok-btn" class="btn btn-primary">Lanjutkan</button>
             </div>
         </div>
     </div>
@@ -333,6 +423,7 @@
         const filterInput = document.getElementById('filter-kategori');
         const downloadPdfBtn = document.getElementById('download-pdf-btn');
         
+        // Modals
         const editModal = document.getElementById('edit-modal');
         const editForm = document.getElementById('edit-form');
         const cancelEditBtn = document.getElementById('cancel-edit-btn');
@@ -341,11 +432,37 @@
         const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
         const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
 
+        const successModal = document.getElementById('success-modal');
+        const successOkBtn = document.getElementById('success-ok-btn');
+
         let currentUserId = null;
         let transactions = [];
-        let unsubscribe = null; // To store the listener unsubscribe function
+        let unsubscribe = null; 
         let transactionToDeleteId = null;
-        let transactionChart = null; // To hold the chart instance
+        let transactionChart = null; 
+
+        // --- Utility Functions ---
+        const showModal = (modalEl) => modalEl.classList.add('show');
+        const hideModal = (modalEl) => modalEl.classList.remove('show');
+
+        const showAppScreen = () => {
+            authScreen.style.opacity = '0';
+            setTimeout(() => {
+                authScreen.classList.add('hidden');
+                appScreen.classList.remove('hidden');
+                setTimeout(() => appScreen.style.opacity = '1', 50); // Delay for transition
+            }, 500);
+        };
+
+        const showAuthScreen = () => {
+            appScreen.style.opacity = '0';
+            setTimeout(() => {
+                appScreen.classList.add('hidden');
+                authScreen.classList.remove('hidden');
+                 setTimeout(() => authScreen.style.opacity = '1', 50);
+            }, 500);
+        };
+
 
         // --- Authentication Logic ---
 
@@ -354,22 +471,20 @@
                 // User is signed in
                 currentUserId = user.uid;
                 userEmailDisplay.textContent = user.email;
-                authScreen.classList.add('hidden');
-                appScreen.classList.remove('hidden');
+                showAppScreen();
                 loadTransactions();
             } else {
                 // User is signed out
                 currentUserId = null;
-                authScreen.classList.remove('hidden');
-                appScreen.classList.add('hidden');
+                showAuthScreen();
                 if (unsubscribe) {
-                    unsubscribe(); // Stop listening to old user's data
+                    unsubscribe(); 
                 }
                 if (transactionChart) {
-                    transactionChart.destroy(); // Destroy chart on logout
+                    transactionChart.destroy(); 
                 }
-                tableBody.innerHTML = ''; // Clear table
-                updateDashboard([]); // Reset dashboard
+                tableBody.innerHTML = ''; 
+                updateDashboard([]); 
             }
         });
 
@@ -385,6 +500,9 @@
 
             try {
                 await createUserWithEmailAndPassword(auth, email, password);
+                // On success, onAuthStateChanged will handle the screen change.
+                // We just show the success modal.
+                showModal(successModal);
             } catch (error) {
                 if (error.code === 'auth/invalid-email') {
                     authError.textContent = "Format email tidak valid.";
@@ -411,6 +529,7 @@
 
             try {
                 await signInWithEmailAndPassword(auth, email, password);
+                 // onAuthStateChanged will handle the rest
             } catch (error) {
                 if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
                     authError.textContent = "Email atau password salah.";
@@ -447,10 +566,14 @@
             const q = query(transactionsRef, orderBy('tanggal', 'desc'));
 
             unsubscribe = onSnapshot(q, (snapshot) => {
+                const changes = snapshot.docChanges();
+                let isInitialLoad = transactions.length === 0;
+
                 transactions = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                renderTable(transactions);
+                
+                renderTable(transactions, changes, isInitialLoad);
                 updateDashboard(transactions);
-                renderChart(transactions); // Re-render chart on data change
+                renderChart(transactions);
             }, (error) => {
                 console.error("Error fetching transactions:", error);
             });
@@ -466,28 +589,52 @@
             document.getElementById('saldo-akhir').textContent = formatCurrency(saldo);
         }
 
-        function renderTable(data) {
-            tableBody.innerHTML = '';
-            if (data.length === 0) {
-                tableBody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-500">Belum ada transaksi.</td></tr>`;
-                return;
+        function renderTable(data, changes = [], isInitialLoad = true) {
+            if (isInitialLoad) {
+                tableBody.innerHTML = '';
+                if (data.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-slate-500">Belum ada transaksi.</td></tr>`;
+                    return;
+                }
+                data.forEach(t => tableBody.appendChild(createRow(t)));
+            } else {
+                 changes.forEach(change => {
+                    if (change.type === "added") {
+                        const newRow = createRow({ id: change.doc.id, ...change.doc.data() });
+                        newRow.classList.add('new-row');
+                        // remove placeholder if it exists
+                        const placeholder = tableBody.querySelector('td[colspan="5"]');
+                        if(placeholder) placeholder.parentElement.remove();
+                        tableBody.insertBefore(newRow, tableBody.firstChild);
+                    }
+                    if (change.type === "modified") {
+                        const modifiedRow = tableBody.querySelector(`tr[data-id="${change.doc.id}"]`);
+                        if(modifiedRow) modifiedRow.replaceWith(createRow({ id: change.doc.id, ...change.doc.data() }));
+                    }
+                    if (change.type === "removed") {
+                        const removedRow = tableBody.querySelector(`tr[data-id="${change.doc.id}"]`);
+                        if(removedRow) removedRow.remove();
+                    }
+                });
             }
-            data.forEach(t => {
-                const row = document.createElement('tr');
-                row.className = t.tipe === 'pemasukan' ? 'bg-green-50' : 'bg-red-50';
-                
-                row.innerHTML = `
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800">${t.tanggal}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800">${t.tipe}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800">${t.kategori}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${t.tipe === 'pemasukan' ? 'text-green-600' : 'text-red-600'}">${formatCurrency(t.nominal)}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <button class="text-blue-600 hover:text-blue-900 mr-3 edit-btn" data-id="${t.id}"><i class="fas fa-edit"></i> Edit</button>
-                        <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${t.id}"><i class="fas fa-trash"></i> Hapus</button>
-                    </td>
-                `;
-                tableBody.appendChild(row);
-            });
+        }
+        
+        function createRow(t) {
+            const row = document.createElement('tr');
+            row.dataset.id = t.id; // Add data-id for easier selection
+            row.className = t.tipe === 'pemasukan' ? 'bg-green-50' : 'bg-red-50';
+            
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800">${t.tanggal}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800">${t.tipe}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800">${t.kategori}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${t.tipe === 'pemasukan' ? 'text-green-600' : 'text-red-600'}">${formatCurrency(t.nominal)}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                    <button class="text-blue-600 hover:text-blue-900 mr-3 edit-btn" data-id="${t.id}"><i class="fas fa-edit"></i> Edit</button>
+                    <button class="text-red-600 hover:text-red-900 delete-btn" data-id="${t.id}"><i class="fas fa-trash"></i> Hapus</button>
+                </td>
+            `;
+            return row;
         }
 
         // --- Chart Logic ---
@@ -526,14 +673,16 @@
                             data: pemasukanData,
                             backgroundColor: 'rgba(75, 192, 192, 0.6)',
                             borderColor: 'rgba(75, 192, 192, 1)',
-                            borderWidth: 1
+                            borderWidth: 1,
+                            borderRadius: 4,
                         },
                         {
                             label: 'Pengeluaran',
                             data: pengeluaranData,
                             backgroundColor: 'rgba(255, 99, 132, 0.6)',
                             borderColor: 'rgba(255, 99, 132, 1)',
-                            borderWidth: 1
+                            borderWidth: 1,
+                            borderRadius: 4,
                         }
                     ]
                 },
@@ -554,7 +703,14 @@
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    return context.dataset.label + ': ' + formatCurrency(context.parsed.y);
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += formatCurrency(context.parsed.y);
+                                    }
+                                    return label;
                                 }
                             }
                         }
@@ -562,7 +718,7 @@
                 }
             });
         }
-        
+
         // --- PDF Generation ---
         downloadPdfBtn.addEventListener('click', () => {
             const { jsPDF } = window.jspdf;
@@ -587,7 +743,7 @@
                 body: [
                     [`Total Pemasukan: ${totalPemasukan}`],
                     [`Total Pengeluaran: ${totalPengeluaran}`],
-                    [`Saldo Akhir: ${saldoAkhir}`]
+                    [`Saldo: ${saldoAkhir}`]
                 ],
                 theme: 'striped',
                 headStyles: { fillColor: [22, 160, 133] }
@@ -640,7 +796,7 @@
 
             if (target.classList.contains('delete-btn')) {
                 transactionToDeleteId = id;
-                confirmDeleteModal.classList.remove('hidden');
+                showModal(confirmDeleteModal);
             }
 
             if (target.classList.contains('edit-btn')) {
@@ -651,7 +807,7 @@
                     document.getElementById('edit-tipe').value = transaction.tipe;
                     document.getElementById('edit-kategori').value = transaction.kategori;
                     document.getElementById('edit-nominal').value = transaction.nominal;
-                    editModal.classList.remove('hidden');
+                    showModal(editModal);
                 }
             }
         });
@@ -671,16 +827,17 @@
             const docRef = doc(db, 'users', currentUserId, 'transactions', id);
             try {
                 await updateDoc(docRef, updatedTransaction);
-                editModal.classList.add('hidden');
+                hideModal(editModal);
             } catch (error) {
                 console.error("Error updating document: ", error);
             }
         });
 
-        cancelEditBtn.addEventListener('click', () => editModal.classList.add('hidden'));
+        cancelEditBtn.addEventListener('click', () => hideModal(editModal));
+        
         cancelDeleteBtn.addEventListener('click', () => {
             transactionToDeleteId = null;
-            confirmDeleteModal.classList.add('hidden');
+            hideModal(confirmDeleteModal);
         });
 
         confirmDeleteBtn.addEventListener('click', async () => {
@@ -693,15 +850,29 @@
                 console.error("Error deleting document: ", error);
             } finally {
                 transactionToDeleteId = null;
-                confirmDeleteModal.classList.add('hidden');
+                hideModal(confirmDeleteModal);
             }
         });
+
+        successOkBtn.addEventListener('click', () => hideModal(successModal));
+
 
         // --- Filter & Initial Setup ---
         filterInput.addEventListener('input', (e) => {
             const filterText = e.target.value.toLowerCase();
-            const filteredData = transactions.filter(t => t.kategori.toLowerCase().includes(filterText));
-            renderTable(filteredData);
+            const allRows = tableBody.querySelectorAll('tr');
+            allRows.forEach(row => {
+                // Make sure the row has a kategori cell before trying to access it
+                const kategoriCell = row.children[2]; // Kategori is the 3rd column
+                if (kategoriCell) {
+                    const kategoriText = kategoriCell.textContent.toLowerCase();
+                    if (kategoriText.includes(filterText)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
         });
         
         document.getElementById('tanggal').valueAsDate = new Date();
